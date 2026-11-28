@@ -158,7 +158,7 @@ the whole suite on Linux in the container.
 
 ## Status
 
-Built and tested: 168 tests pass. This public repository is the proof-of-work export of the project; the report is
+Built and tested: 170 tests pass. This public repository is the proof-of-work export of the project; the report is
 submitted separately as a PDF.
 
 ## Assignment at a glance

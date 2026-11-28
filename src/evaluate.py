@@ -138,18 +138,68 @@ def min_cost_threshold(y_true: Any, scores: Any, amounts: Any, review_cost: floa
     return cost_at_threshold(truth, values, money, best_threshold, review_cost)
 
 
-def main(argv: list[str] | None = None) -> int:
-    """Operating points of the saved model on the validation partition: recall at a precision floor and business cost.
+def wilson_interval(successes: int, trials: int, z: float = 1.96) -> tuple[float, float]:
+    """Wilson score interval for a proportion (95% for z = 1.96); better than the normal one for small counts."""
+    if trials <= 0 or not 0 <= successes <= trials:
+        raise ValueError("need 0 <= successes <= trials and trials > 0")
+    share = successes / trials
+    denominator = 1 + z**2 / trials
+    centre = (share + z**2 / (2 * trials)) / denominator
+    half = z * np.sqrt(share * (1 - share) / trials + z**2 / (4 * trials**2)) / denominator
+    return float(max(0.0, centre - half)), float(min(1.0, centre + half))
 
-    Only the validation partition is scored; the test partition is never touched, so running this adds no test scoring.
+
+def bootstrap_pr_auc(
+    y_true: Any, scores: Any, baseline_scores: Any, resamples: int = 1000, seed: int = 42
+) -> dict[str, Any]:
+    """Percentile 95% intervals for PR-AUC of two models and their difference, from the same row resamples.
+
+    Resampling the same rows for both models (a paired bootstrap) keeps the difference interval honest: both models
+    see the same lucky or unlucky sample. Resamples without a positive row are skipped.
+    """
+    truth, values = _arrays(y_true, scores)
+    _, other = _arrays(y_true, baseline_scores)
+    rng = np.random.default_rng(seed)
+    selected, baseline = [], []
+    for _ in range(resamples):
+        rows = rng.integers(0, len(truth), len(truth))
+        if truth[rows].min() == truth[rows].max():
+            continue
+        selected.append(average_precision_score(truth[rows], values[rows]))
+        baseline.append(average_precision_score(truth[rows], other[rows]))
+    selected_array, baseline_array = np.array(selected), np.array(baseline)
+
+    def interval(estimate: float, draws: np.ndarray) -> dict[str, float]:
+        low, high = np.percentile(draws, [2.5, 97.5])
+        return {"estimate": float(estimate), "low": float(low), "high": float(high)}
+
+    selected_estimate, baseline_estimate = pr_auc(truth, values), pr_auc(truth, other)
+    return {
+        "resamples": len(selected),
+        "seed": seed,
+        "selected_pr_auc": interval(selected_estimate, selected_array),
+        "baseline_pr_auc": interval(baseline_estimate, baseline_array),
+        "difference": interval(selected_estimate - baseline_estimate, selected_array - baseline_array),
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Validation operating points of the saved model: recall at a precision floor, threshold sensitivity, business
+    cost and bootstrap intervals against the refitted logistic baseline; plus Wilson intervals for the saved test
+    counts.
+
+    Only the validation partition is scored (the baseline is refitted on the training partition, exactly as in
+    selection). The test intervals come from the counts in the model card, so running this adds no test scoring.
     """
     import argparse
     import json
 
     from src.data_pipeline import TARGET, chronological_split, load_raw, prepare_features
-    from src.train import load_artifacts
+    from src.train import build_baseline, load_artifacts
 
     parser = argparse.ArgumentParser(description="Validation operating points of the saved model (no test scoring).")
+    parser.add_argument("--sensitivity", type=float, nargs="+", default=[0.99, 0.999], help="extra thresholds")
+    parser.add_argument("--resamples", type=int, default=1000, help="bootstrap resamples of the validation rows")
     parser.add_argument("--data", default="data/creditcard.csv")
     parser.add_argument("--artifacts", default="artifacts")
     parser.add_argument("--output", default="reports/validation_operating_points.json")
@@ -158,9 +208,12 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     model, card = load_artifacts(args.artifacts)
-    _, validation, _, _ = chronological_split(load_raw(args.data))
+    train, validation, _, _ = chronological_split(load_raw(args.data))
     labels = validation[TARGET].to_numpy()
-    scores = model.predict_proba(prepare_features(validation))[:, 1]
+    features = prepare_features(validation)
+    scores = model.predict_proba(features)[:, 1]
+    baseline = build_baseline(int(card["seed"])).fit(prepare_features(train), train[TARGET].to_numpy())
+    baseline_scores = baseline.predict_proba(features)[:, 1]
     amounts = validation["Amount"].to_numpy()
     threshold = float(card["threshold"])
 
@@ -184,7 +237,15 @@ def main(argv: list[str] | None = None) -> int:
         "model": card["model"],
         "threshold": threshold,
         "recall_at_precision": floors,
+        "threshold_sensitivity": [
+            threshold_metrics(labels, scores, cut) for cut in sorted({*args.sensitivity, threshold})
+        ],
         "cost": costs,
+        "bootstrap": bootstrap_pr_auc(labels, scores, baseline_scores, args.resamples, int(card["seed"])),
+        "test_intervals_from_saved_counts": {
+            "precision": wilson_interval(card["test"]["tp"], card["test"]["tp"] + card["test"]["fp"]),
+            "recall": wilson_interval(card["test"]["tp"], card["test"]["tp"] + card["test"]["fn"]),
+        },
     }
     target = Path(args.output)
     target.parent.mkdir(parents=True, exist_ok=True)

@@ -6,6 +6,7 @@ import numpy as np
 import pytest
 
 from src.evaluate import (
+    bootstrap_pr_auc,
     choose_threshold,
     cost_at_threshold,
     main,
@@ -15,6 +16,7 @@ from src.evaluate import (
     save_confusion_matrix,
     save_pr_curve,
     threshold_metrics,
+    wilson_interval,
 )
 
 Y = np.array([0, 0, 0, 0, 1, 0, 1, 1])
@@ -146,3 +148,31 @@ def test_main_scores_only_the_validation_partition(tmp_path: Path, artifact_dir:
     assert [row["min_precision"] for row in result["recall_at_precision"]] == [0.8, 0.9, 0.95]
     assert [row["review_cost"] for row in result["cost"]] == [1.0, 5.0, 25.0]
     assert all(row["chosen"]["threshold"] == result["threshold"] for row in result["cost"])
+    thresholds = [row["threshold"] for row in result["threshold_sensitivity"]]
+    assert result["threshold"] in thresholds and thresholds == sorted(thresholds)
+    interval = result["bootstrap"]["selected_pr_auc"]
+    assert interval["low"] <= interval["estimate"] <= interval["high"]
+    assert set(result["bootstrap"]) == {"resamples", "seed", "selected_pr_auc", "baseline_pr_auc", "difference"}
+    assert set(result["test_intervals_from_saved_counts"]) == {"precision", "recall"}
+
+
+def test_wilson_interval_matches_a_worked_example_and_stays_inside_zero_and_one():
+    low, high = wilson_interval(50, 75)
+    assert low == pytest.approx(0.554, abs=1e-3) and high == pytest.approx(0.763, abs=1e-3)
+    assert wilson_interval(0, 10)[0] == 0.0 and wilson_interval(10, 10)[1] == pytest.approx(1.0)
+    with pytest.raises(ValueError):
+        wilson_interval(3, 0)
+
+
+def test_bootstrap_pr_auc_is_reproducible_and_brackets_the_estimates():
+    rng = np.random.default_rng(0)
+    labels = (rng.random(400) < 0.1).astype(int)
+    strong = labels + rng.normal(0, 0.6, 400)
+    weak = labels + rng.normal(0, 1.5, 400)
+    first = bootstrap_pr_auc(labels, strong, weak, resamples=200, seed=1)
+    assert first == bootstrap_pr_auc(labels, strong, weak, resamples=200, seed=1)
+    for key in ("selected_pr_auc", "baseline_pr_auc", "difference"):
+        assert first[key]["low"] <= first[key]["estimate"] <= first[key]["high"]
+    assert first["difference"]["estimate"] == pytest.approx(
+        first["selected_pr_auc"]["estimate"] - first["baseline_pr_auc"]["estimate"]
+    )
