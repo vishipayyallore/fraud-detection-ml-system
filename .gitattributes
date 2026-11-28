@@ -1,0 +1,12 @@
+# Governance files are compared byte-for-byte after generation; keep them LF on every platform.
+*.md text eol=lf
+.githooks/* text eol=lf
+.claude/**/*.json text eol=lf
+*.py text eol=lf
+*.json text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.toml text eol=lf
+*.txt text eol=lf
+*.cfg text eol=lf
+.gitattributes text eol=lf

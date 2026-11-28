@@ -1,0 +1,89 @@
+{
+  "partition": "validation",
+  "rows": 56957,
+  "fraud_cases": 57,
+  "model": "lightgbm_2",
+  "threshold": 0.9941196421642592,
+  "recall_at_precision": [
+    {
+      "min_precision": 0.8,
+      "recall": 0.7543859649122807,
+      "threshold": 0.9915380272303791
+    },
+    {
+      "min_precision": 0.9,
+      "recall": 0.7543859649122807,
+      "threshold": 0.9915380272303791
+    },
+    {
+      "min_precision": 0.95,
+      "recall": 0.7368421052631579,
+      "threshold": 0.9941196421642592
+    }
+  ],
+  "cost": [
+    {
+      "review_cost": 1.0,
+      "chosen": {
+        "threshold": 0.9941196421642592,
+        "flagged": 44,
+        "fraud_amount_total": 12231.09,
+        "fraud_amount_caught": 7755.2300000000005,
+        "missed_fraud_amount": 4475.86,
+        "review_cost_total": 44.0,
+        "total_cost": 4519.86
+      },
+      "cost_optimal_in_sample": {
+        "threshold": 6.594704937920931e-05,
+        "flagged": 893,
+        "fraud_amount_total": 12231.09,
+        "fraud_amount_caught": 8968.109999999999,
+        "missed_fraud_amount": 3262.9800000000014,
+        "review_cost_total": 893.0,
+        "total_cost": 4155.980000000001
+      }
+    },
+    {
+      "review_cost": 5.0,
+      "chosen": {
+        "threshold": 0.9941196421642592,
+        "flagged": 44,
+        "fraud_amount_total": 12231.09,
+        "fraud_amount_caught": 7755.2300000000005,
+        "missed_fraud_amount": 4475.86,
+        "review_cost_total": 220.0,
+        "total_cost": 4695.86
+      },
+      "cost_optimal_in_sample": {
+        "threshold": 0.9983564749381058,
+        "flagged": 40,
+        "fraud_amount_total": 12231.09,
+        "fraud_amount_caught": 7746.929999999999,
+        "missed_fraud_amount": 4484.160000000001,
+        "review_cost_total": 200.0,
+        "total_cost": 4684.160000000001
+      }
+    },
+    {
+      "review_cost": 25.0,
+      "chosen": {
+        "threshold": 0.9941196421642592,
+        "flagged": 44,
+        "fraud_amount_total": 12231.09,
+        "fraud_amount_caught": 7755.2300000000005,
+        "missed_fraud_amount": 4475.86,
+        "review_cost_total": 1100.0,
+        "total_cost": 5575.86
+      },
+      "cost_optimal_in_sample": {
+        "threshold": 0.9983564749381058,
+        "flagged": 40,
+        "fraud_amount_total": 12231.09,
+        "fraud_amount_caught": 7746.929999999999,
+        "missed_fraud_amount": 4484.160000000001,
+        "review_cost_total": 1000.0,
+        "total_cost": 5484.160000000001
+      }
+    }
+  ]
+}

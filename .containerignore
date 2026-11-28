@@ -1,0 +1,17 @@
+# Keep the build context small and free of data, models, environments and history.
+# Only pyproject.toml, uv.lock, .python-version, src/ and serving/ are copied into the service image.
+.git
+.venv
+.github
+.claude
+.vscode
+.pytest_cache
+.ruff_cache
+__pycache__
+data
+artifacts
+outputs
+reports
+docs
+tests
+tools

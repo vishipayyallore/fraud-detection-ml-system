@@ -1,0 +1,46 @@
+[project]
+name = "mini-production-ml-system"
+version = "0.1.0"
+description = "Personal study repo"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.162.7",
+    "httpx>=0.28.1",
+    "joblib>=1.6.0",
+    "kagglehub>=1.0.3",
+    "lightgbm>=4.7.0",
+    "matplotlib>=3.11.2",
+    "numpy>=2.5.4",
+    "pandas>=3.1.1",
+    "pydantic>=2.14.3",
+    "scikit-learn>=1.9.1",
+    "scipy>=1.18.1",
+    "uvicorn>=0.54.0",
+]
+
+[tool.uv]
+package = false
+
+[dependency-groups]
+dev = [
+    "markdown-it-py>=4.3.0",
+    "pypdf>=7.1.0",
+    "pytest>=8.0",
+    "pyyaml>=6.0.3",
+    "reportlab>=5.1.0",
+    "ruff>=0.12",
+]
+
+[tool.ruff]
+line-length = 127
+# AI-generated groundwork from before the design was frozen: unverified, never run or reviewed, and not part of the
+# deliverable, so it is not linted. Remove this line if that folder is deleted.
+extend-exclude = ["docs/02-groundwork"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
