@@ -135,7 +135,8 @@ The example payload is a synthetic transaction, not a dataset row. The response
 }
 ```
 
-`fraud_probability` is the model score. A class-weighted model's scores are not calibrated probabilities. A malformed
+`fraud_probability` is the model score. A class-weighted model's scores are
+not calibrated probabilities. A malformed
 body (missing or unknown field, non-numeric or non-finite value, negative
 amount, amount above 1,000,000, body that is
 not JSON) is rejected with HTTP 422 and names the field. If the model fails on a
@@ -193,10 +194,12 @@ figures and SHA-256 (`76274b69…1a89`). Seed 42 fixes the model; training is
 deterministic. Versions: Python 3.12.10,
 scikit-learn 1.9.1, LightGBM 4.7.0, pandas 3.1.1, NumPy 2.5.4. Trained artifacts
 are ignored and rebuilt by
-`src.train` ([artifacts/README.md](artifacts/README.md)). The container setup is in [infra/README.md](infra/README.md).
+`src.train` ([artifacts/README.md](artifacts/README.md)).
+The container setup is in [infra/README.md](infra/README.md).
 The CI workflow `.github/workflows/ci-python.yml` runs a locked install. `ruff
 check .`, the tests and a check that
-`requirements.txt` still matches the lock. It passed on GitHub on 14 November 2026. I ran the checks locally.
+`requirements.txt` matches the lock. It passed on GitHub on 14 November 2026.
+I ran the checks locally.
 the whole suite on Linux in the container.
 
 ## Status
@@ -211,4 +214,6 @@ submitted separately as a PDF.
 | --- | --- |
 | Marks / due | 20 marks, due 5 December 2026 |
 | Submission | PDF report with a repository link |
-| Length / file name | 6 to 10 pages; `MLME_Assignment_<Student_ID>_<Full_Name>.pdf` |
+| Length | 6 to 10 pages |
+
+Suggested filename: `MLME_Assignment_<Student_ID>_<Full_Name>.pdf`.
