@@ -169,10 +169,10 @@ uv run python -m src.evaluate
 
 | What | Alert when | Action |
 | --- | --- | --- |
-| Feature drift | PSI above 0.25 on 5+ features | Investigate; retrain |
+| Feature drift | PSI above 0.25 on 5+ features for 2 consecutive windows | Investigate; retrain |
 | Model quality | PR-AUC 0.10 below validation | Retrain |
 | Latency | p95 above 50 ms for 5 minutes | Scale out |
-| Errors and fallback | 5xx above 1% or 422 above 5% | Page owner |
+| Errors and fallback | 5xx above 1%, 422 above 5%, or `fallback_used` above 0.5% | Page owner |
 
 These thresholds are proposals, not measured limits. The details, and the drift
 results, are in the report (section 5).
@@ -196,11 +196,10 @@ scikit-learn 1.9.1, LightGBM 4.7.0, pandas 3.1.1, NumPy 2.5.4. Trained artifacts
 are ignored and rebuilt by
 `src.train` ([artifacts/README.md](artifacts/README.md)).
 The container setup is in [infra/README.md](infra/README.md).
-The CI workflow `.github/workflows/ci-python.yml` runs a locked install. `ruff
-check .`, the tests and a check that
-`requirements.txt` matches the lock. It passed on GitHub on 14 November 2026.
-I ran the checks locally.
-the whole suite on Linux in the container.
+The CI workflow `.github/workflows/ci-python.yml` runs a locked install,
+`ruff check .`, the tests and a check that `requirements.txt` matches the lock.
+It passed on GitHub on 29 November 2026 on `main`. I also ran the whole suite
+on Linux in the container.
 
 ## Status
 
