@@ -1,0 +1,33 @@
+# Service image for the fraud-detection API (the handout's optional containerization step).
+#
+# It holds only the locked production dependencies and the service code. The trained model is NOT baked in: it is
+# rebuilt from code (`infra/run.ps1 train`) and mounted read-only at run time, so one image works with any trained
+# artifacts and no result lives only inside an image. See infra/README.md.
+FROM ghcr.io/astral-sh/uv:python3.12-bookworm-slim
+
+WORKDIR /app
+
+# LightGBM loads the OpenMP runtime (libgomp.so.1), which the slim base image does not include. Found by running this
+# image: without it, importing lightgbm fails with an OSError and the service never starts.
+RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 && rm -rf /var/lib/apt/lists/*
+
+# Keep the virtual environment outside /app so a bind mount over /app can never hide it.
+ENV UV_PROJECT_ENVIRONMENT=/opt/venv
+ENV UV_LINK_MODE=copy
+ENV PATH="/opt/venv/bin:$PATH"
+ENV ARTIFACT_DIR=/app/artifacts
+
+# The manifests come first, so the dependency layer is rebuilt only when the lock changes, not on every code edit.
+COPY pyproject.toml uv.lock .python-version ./
+RUN uv sync --locked --no-dev --no-install-project
+
+COPY src ./src
+COPY serving ./serving
+
+# The service never needs to write anything, so it runs as an unprivileged user.
+RUN useradd --system --no-create-home service
+USER service
+
+EXPOSE 8000
+
+CMD ["python", "-m", "uvicorn", "serving.app:app", "--host", "0.0.0.0", "--port", "8000"]

@@ -159,9 +159,6 @@ ENV/
 env.bak/
 venv.bak/
 
-# Conda environments
-conda-meta/
-
 # Spyder project settings
 .spyderproject
 .spyproject
@@ -221,3 +218,24 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Fraud-detection project: dataset files are fetched, not committed (rule 03-data-and-models). Keep data/README.md,
+# which says where the data comes from, and keep fetch scripts outside data/ (for example in src/ or tools/).
+data/*
+!data/.gitkeep
+!data/README.md
+
+# Trained models and generated outputs are rebuilt from code and the fixed seed (rule 03-data-and-models), not
+# committed. artifacts/README.md says how to regenerate them; reports/figures/ holds the figures the report uses.
+artifacts/*
+!artifacts/README.md
+outputs/*
+!outputs/.gitkeep
+
+# governance:managed:start
+.ai-private/
+.claude/settings.local.json
+source-material/
+.archive/
+.superpowers/
+# governance:managed:end
