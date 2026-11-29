@@ -1,11 +1,11 @@
 # mini-production-ml-system
 
-[![Project](https://img.shields.io/badge/Project-Graded_Assignment_1-2878B5)](#assignment-at-a-glance)
+[![Project](https://img.shields.io/badge/Project-Graded_Assignment_1-2878B5)](#status)
 [![Trimester](https://img.shields.io/badge/Trimester-3-00897B)](#scope-read-this-first)
 [![Domain](https://img.shields.io/badge/Domain-BFSI-D97706)](#what-it-does)
 [![Task](https://img.shields.io/badge/Task-Binary_Classification-C24173)](#what-it-does)
 [![Python](https://img.shields.io/badge/Python-3.12%2B-3976A8)](pyproject.toml)
-[![Stage](https://img.shields.io/badge/Stage-Built_Report_Draft-7C5CBF)](#status)
+[![Stage](https://img.shields.io/badge/Stage-Submitted-7C5CBF)](#status)
 [![License](https://img.shields.io/badge/License-MIT-4F7D35)](LICENSE)
 
 An end-to-end, production-oriented fraud scoring system: a leakage-safe data
@@ -206,13 +206,3 @@ on Linux in the container.
 Built and tested: 170 tests pass. This public repository is the proof-of-work
 export of the project; the report is
 submitted separately as a PDF.
-
-## Assignment at a glance
-
-| Item | Detail |
-| --- | --- |
-| Marks / due | 20 marks, due 5 December 2026 |
-| Submission | PDF report with a repository link |
-| Length | 6 to 10 pages |
-
-Suggested filename: `MLME_Assignment_<Student_ID>_<Full_Name>.pdf`.
